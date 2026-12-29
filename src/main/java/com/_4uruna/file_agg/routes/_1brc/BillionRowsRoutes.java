@@ -1,31 +1,20 @@
-package com._4uruna.file_agg.routes;
+package com._4uruna.file_agg.routes._1brc;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import com._4uruna.file_agg.transformer.models.AggSpec;
-import com._4uruna.file_agg.transformer.models.Route;
-/* 
-Source: https://github.com/gunnarmorling/1brc
-Hamburg;12.0
-Hamburg;12.0
-Bulawayo;8.9
-Palembang;38.8
-St. John's;15.2
-Cracow;12.6
-Bridgetown;26.9
-Istanbul;6.2
-Roseau;34.4
-Conakry;31.2
-Istanbul;23.0
-The task is to write a Java program which reads the file, calculates the min, mean, and max temperature value per weather station, and emits the results on stdout like this (i.e. sorted alphabetically by station name, and the result values per station in the format <min>/<mean>/<max>, rounded to one fractional digit):
-{Abha=-23.0/18.0/59.2, Abidjan=-16.2/26.0/67.3, Abéché=-10.0/29.4/69.0, Accra=-10.1/26.4/66.4, Addis Ababa=-23.7/16.0/67.0, Adelaide=-27.8/17.3/58.5, ...}
+import com._4uruna.file_agg.routes.RouteModule;
+import com._4uruna.file_agg.routes.models.AggSpec;
+import com._4uruna.file_agg.routes.models.Route;
 
-It has 1 exact fraction then multiple it by 10 to get a correct int instead of retain the original specs float  
-*/
-
-public class BillionRowsRoutes {
+public final class BillionRowsRoutes implements RouteModule {
+    
+    @Override
+    public List<Route<?, ?>> routes() {
+        return List.of(MEASUREMENTS);
+    }
 
     public record Measurement(String station, int tenths) {}
 
@@ -59,7 +48,7 @@ public class BillionRowsRoutes {
 
     public static final AggSpec<Measurement, Map<String, Stats>> STATS = new AggSpec<>(
             "station.stats",
-            TreeMap::new,
+            HashMap::new,
             (map, m) -> map.computeIfAbsent(m.station(), k -> new Stats()).add(m.tenths()),
             (a, b) -> {
                 b.forEach((station, stats) -> a.merge(station, stats, Stats::merge));

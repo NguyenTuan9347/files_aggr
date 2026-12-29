@@ -4,3 +4,135 @@ ryu@ryu-desktop:~/Things/files_aggr$ time java -cp target/classes com._4uruna.fi
 real    2m13.578s
 user    2m10.885s
 sys     0m3.545s
+
+
+
+real    2m42.961s
+user    2m26.609s
+sys     0m16.747s
+
+
+1brc$ time ./calculate_average_baseline.sh > file.txt
+
+real    2m50.506s
+user    2m34.586s
+sys     0m16.814s
+min@min:~/Documents/1brc$ 
+
+16 seconds is read 
+
+-XX:StartFlightRecording=filename=run.jfr,settings=profile \
+  -cp target/classes com._4uruna.file_agg.Conductor ~/Documents/1brc/test > mine.out \
+&& jfr view hot-methods run.jfr
+        Command being timed: "java -XX:StartFlightRecording=filename=run.jfr,settings=profile -cp target/classes com._4uruna.file_agg.Conductor /home/min/Documents/1brc/test"
+        User time (seconds): 169.54
+        System time (seconds): 18.83
+        Percent of CPU this job got: 101%
+        Elapsed (wall clock) time (h:mm:ss or m:ss): 3:06.10
+        Average shared text size (kbytes): 0
+        Average unshared data size (kbytes): 0
+        Average stack size (kbytes): 0
+        Average total size (kbytes): 0
+        Maximum resident set size (kbytes): 219840
+        Average resident set size (kbytes): 0
+        Major (requiring I/O) page faults: 53
+        Minor (reclaiming a frame) page faults: 52598
+        Voluntary context switches: 128192
+        Involuntary context switches: 8732
+        Swaps: 0
+        File system inputs: 26954704
+        File system outputs: 25808
+        Socket messages sent: 0
+        Socket messages received: 0
+        Signals delivered: 0
+        Page size (bytes): 4096
+        Exit status: 0
+
+                                  Java Methods that Executes the Most
+
+Method                                                                                 Samples Percent
+-------------------------------------------------------------------------------------- ------- -------
+java.util.ImmutableCollections$List12.get(int)                                           3,984  32.46%
+com._4uruna.file_agg.routes.BillionRowsRoutes.parse(String)                              1,770  14.42%
+java.io.BufferedReader.implReadLine(boolean, boolean[])                                  1,722  14.03%
+java.io.BufferedReader$1.hasNext()                                                       1,172   9.55%
+sun.nio.cs.UTF_8$Decoder.decodeArrayLoop(ByteBuffer, CharBuffer)                           955   7.78%
+java.util.stream.ReferencePipeline$3$1.accept(Object)                                      662   5.39%
+java.lang.String.indexOfNonWhitespace()                                                    603   4.91%
+sun.nio.cs.UTF_8$Decoder.xflow(Buffer, int, int, Buffer, int, int)                         405   3.30%
+java.lang.String.startsWith(String, int)                                                   391   3.19%
+com._4uruna.file_agg.transformer.Registry.apply(Route, Object, Map)                        195   1.59%
+java.util.TreeMap.computeIfAbsent(Object, Function)                                        143   1.17%
+com._4uruna.file_agg.Conductor.lambda$7(FileReader, Map, Object)                            77   0.63%
+com._4uruna.file_agg.routes.BillionRowsRoutes$$Lambda.0x000072e69400a460.apply(Object)      51   0.42%
+java.util.Iterator.forEachRemaining(Consumer)                                               39   0.32%
+java.io.BufferedReader.readLine(boolean, boolean[])                                         33   0.27%
+java.lang.StringUTF16.compress(byte[], int, int)                                            17   0.14%
+java.lang.StringUTF16.indexOf(byte[], int, int, int)                                         7   0.06%
+java.lang.CharacterData00.isWhitespace(int)                                                  7   0.06%
+java.nio.CharBuffer.wrap(char[], int, int)                                                   6   0.05%
+java.lang.String.charAt(int)                                                                 4   0.03%
+java.lang.String.decodeASCII(byte[], int, char[], int, int)                                  4   0.03%
+java.lang.String.substring(int, int)                                                         4   0.03%
+sun.nio.ch.NativeThread.currentNativeThread()                                                3   0.02%
+java.nio.Buffer.limit(int)                                                                   3   0.02%
+java.util.stream.ForEachOps$ForEachOp$OfRef.accept(Object)                                   3   0.02%
+min@min:~/Documents/files_aggr$ 
+
+
+
+min@min:~/Documents/files_aggr$ /usr/bin/time -v java   -XX:StartFlightRecording=filename=run.jfr,settings=profile   -cp target/classes com._4uruna.file_agg.Conductor ~/Documents/1brc/test > mine.out && jfr view hot-methods run.jfr
+        Command being timed: "java -XX:StartFlightRecording=filename=run.jfr,settings=profile -cp target/classes com._4uruna.file_agg.Conductor /home/min/Documents/1brc/test"
+        User time (seconds): 353.25
+        System time (seconds): 41.45
+        Percent of CPU this job got: 922%
+        Elapsed (wall clock) time (h:mm:ss or m:ss): 0:42.78
+        Average shared text size (kbytes): 0
+        Average unshared data size (kbytes): 0
+        Average stack size (kbytes): 0
+        Average total size (kbytes): 0
+        Maximum resident set size (kbytes): 488968
+        Average resident set size (kbytes): 0
+        Major (requiring I/O) page faults: 211
+        Minor (reclaiming a frame) page faults: 120282
+        Voluntary context switches: 231893
+        Involuntary context switches: 131203
+        Swaps: 0
+        File system inputs: 20538840
+        File system outputs: 20816
+        Socket messages sent: 0
+        Socket messages received: 0
+        Signals delivered: 0
+        Page size (bytes): 4096
+        Exit status: 0
+
+                                  Java Methods that Executes the Most
+
+Method                                                                                 Samples Percent
+-------------------------------------------------------------------------------------- ------- -------
+java.util.TreeMap.computeIfAbsent(Object, Function)                                      4,993  35.17%
+java.io.BufferedReader.implReadLine(boolean, boolean[])                                  3,432  24.18%
+com._4uruna.file_agg.routes.BillionRowsRoutes.parse(String)                              2,330  16.41%
+sun.nio.cs.UTF_8$Decoder.decodeArrayLoop(ByteBuffer, CharBuffer)                           741   5.22%
+java.io.BufferedReader$1.hasNext()                                                         631   4.45%
+sun.nio.cs.UTF_8$Decoder.xflow(Buffer, int, int, Buffer, int, int)                         626   4.41%
+java.lang.String.startsWith(String, int)                                                   545   3.84%
+java.util.ImmutableCollections$List12.get(int)                                             206   1.45%
+com._4uruna.file_agg.transformer.Registry.apply(Route, Object, Map)                        195   1.37%
+com._4uruna.file_agg.Conductor.lambda$8(FileReader, Map, Object)                           165   1.16%
+java.util.Iterator.forEachRemaining(Consumer)                                              111   0.78%
+com._4uruna.file_agg.routes.BillionRowsRoutes$$Lambda.0x00007b3c5c00a460.apply(Object)      44   0.31%
+java.lang.StringUTF16.compress(byte[], int, int)                                            27   0.19%
+java.io.BufferedReader.readLine(boolean, boolean[])                                         26   0.18%
+java.lang.String.indexOfNonWhitespace()                                                     19   0.13%
+java.lang.CharacterData00.isWhitespace(int)                                                 15   0.11%
+java.lang.StringUTF16.compress(char[], int, int)                                            15   0.11%
+sun.nio.ch.NativeThread.currentNativeThread()                                                9   0.06%
+java.lang.String.charAt(int)                                                                 7   0.05%
+java.lang.StringUTF16.indexOf(byte[], int, int, int)                                         5   0.04%
+java.nio.Buffer.limit(int)                                                                   5   0.04%
+java.lang.AbstractStringBuilder.appendChars(char[], int, int)                                5   0.04%
+java.lang.String.indexOf(int, int)                                                           4   0.03%
+sun.nio.cs.StreamDecoder.lockedRead(char[], int, int)                                        4   0.03%
+java.nio.CharBuffer.wrap(char[], int, int)                                                   4   0.03%
+min@min:~/Documents/files_aggr$ 

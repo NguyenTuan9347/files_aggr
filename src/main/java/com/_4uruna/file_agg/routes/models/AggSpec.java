@@ -1,4 +1,4 @@
-package com._4uruna.file_agg.transformer.models;
+package com._4uruna.file_agg.routes.models;
 
 import java.util.function.BiConsumer;
 import java.util.function.BinaryOperator;

@@ -1,63 +1,84 @@
 package com._4uruna.file_agg.transformer;
 
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-import com._4uruna.file_agg.transformer.models.AggSpec;
-import com._4uruna.file_agg.transformer.models.Route;
+import com._4uruna.file_agg.routes.models.AggSpec;
+import com._4uruna.file_agg.routes.models.Route;
 
 public class Registry {
 
-    public final List<Route<?, ?>> routes;
-    public final Map<String, AggSpec<?, ?>> specs;
+    private final Route<?, ?>[] routes;
+    private final AggSpec<?, ?>[] specs;   // position = slot in the state array
+    private final int[][] slots;           // slots[route][agg] -> position in specs
 
     public Registry(List<Route<?, ?>> routes) {
-        this.routes = List.copyOf(routes);
-        this.specs = this.routes.stream()
-                .flatMap(route -> route.aggs().stream())
-                .collect(Collectors.toUnmodifiableMap(AggSpec::aggId, spec -> spec, (first, second) -> first));
+        this.routes = routes.toArray(Route<?, ?>[]::new);
+        this.specs = routes.stream()
+                .<AggSpec<?, ?>>flatMap(route -> route.aggs().stream())
+                .collect(Collectors.toMap(AggSpec::aggId, spec -> spec,
+                        (first, second) -> first, LinkedHashMap::new))
+                .values()
+                .toArray(AggSpec<?, ?>[]::new);
+        this.slots = routes.stream()
+                .map(route -> route.aggs().stream().mapToInt(spec -> slotOf(spec.aggId())).toArray())
+                .toArray(int[][]::new);
     }
 
-    /** Empty state for every spec, keyed by aggId. */
-    public Map<String, Object> newStates() {
-        Map<String, Object> states = new TreeMap<>();
-        specs.forEach((id, spec) -> states.put(id, spec.init().get()));
-        return states;
+    private int slotOf(String aggId) {
+        for (int i = 0; i < specs.length; i++) {
+            if (specs[i].aggId().equals(aggId)) return i;
+        }
+        throw new IllegalArgumentException("Unknown aggId: " + aggId);
+    }
+
+    /** Empty state for every spec. */
+    public Object[] newStates() {
+        return Arrays.stream(specs).map(spec -> spec.init().get()).toArray();
     }
 
     /** Sends one record through every matching route into the states. */
     @SuppressWarnings("unchecked")
-    public <R> void accept(R record, Class<R> recordType, Map<String, Object> states) {
-        for (Route<?, ?> route : routes) {
-            if (route.inputType() == recordType) {
-                apply((Route<R, ?>) route, record, states);
+    public <R> void accept(R record, Class<R> recordType, Object[] states) {
+        for (int i = 0; i < routes.length; i++) {
+            if (routes[i].inputType() == recordType) {
+                apply((Route<R, ?>) routes[i], slots[i], record, states);
             }
         }
     }
 
-    public void merge(Map<String, Object> into, Map<String, Object> from) {
-        specs.forEach((id, spec) -> into.put(id, merge(spec, into.get(id), from.get(id))));
+    public void merge(Object[] into, Object[] from) {
+        for (int i = 0; i < specs.length; i++) {
+            into[i] = merge(specs[i], into[i], from[i]);
+        }
     }
 
-    public static <R, T> void apply(Route<R, T> route, R record, Map<String, Object> states) {
+    /** Typed access to one result. */
+    @SuppressWarnings("unchecked")
+    public <S> S stateOf(AggSpec<?, S> spec, Object[] states) {
+        return (S) states[slotOf(spec.aggId())];
+    }
+
+    private static <R, T> void apply(Route<R, T> route, int[] slots, R record, Object[] states) {
         if (!route.useWhat().test(record)) {
             return;
         }
         T value = route.transform().apply(record);
+        int j = 0;
         for (AggSpec<T, ?> spec : route.aggs()) {
-            accumulate(spec, states.get(spec.aggId()), value);
+            accumulate(spec, states[slots[j++]], value);
         }
     }
 
     @SuppressWarnings("unchecked")
-    public static <T, S> void accumulate(AggSpec<T, S> spec, Object state, T value) {
+    private static <T, S> void accumulate(AggSpec<T, S> spec, Object state, T value) {
         spec.accumulate().accept((S) state, value);
     }
 
     @SuppressWarnings("unchecked")
-    public static <S> S merge(AggSpec<?, S> spec, Object a, Object b) {
+    private static <S> S merge(AggSpec<?, S> spec, Object a, Object b) {
         return spec.merge().apply((S) a, (S) b);
     }
 }
