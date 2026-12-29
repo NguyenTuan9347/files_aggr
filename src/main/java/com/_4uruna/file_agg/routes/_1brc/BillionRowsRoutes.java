@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import com._4uruna.file_agg.routes.RouteModule;
+import com._4uruna.file_agg.routes._1brc.BillionRowsRoutes.Stats;
 import com._4uruna.file_agg.routes.models.AggSpec;
 import com._4uruna.file_agg.routes.models.Route;
 
@@ -46,12 +47,12 @@ public final class BillionRowsRoutes implements RouteModule {
         }
     }
 
-    public static final AggSpec<Measurement, Map<String, Stats>> STATS = new AggSpec<>(
+    public static final AggSpec<Measurement, SimpleHashMap> STATS = new AggSpec<>(
             "station.stats",
-            HashMap::new,
-            (map, m) -> map.computeIfAbsent(m.station(), k -> new Stats()).add(m.tenths()),
+            SimpleHashMap::new,
+            (table, m) -> table.getOrCreate(m.station()).add(m.tenths()),
             (a, b) -> {
-                b.forEach((station, stats) -> a.merge(station, stats, Stats::merge));
+                b.forEach((station, stats) -> a.getOrCreate(station).merge(stats));
                 return a;
             }
     );
@@ -59,7 +60,7 @@ public final class BillionRowsRoutes implements RouteModule {
     public static final Route<String, Measurement> MEASUREMENTS = new Route<>(
             "1brc.measurements",
             String.class,
-            line -> !line.isBlank() && !line.startsWith("#"),
+            line -> !line.isBlank() && line.charAt(0) != '#',
             BillionRowsRoutes::parse,
             List.of(STATS)
     );

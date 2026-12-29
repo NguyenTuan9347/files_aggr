@@ -76,15 +76,22 @@ public class LinesReader implements FileReader {
         };
         var reader = new BufferedReader(
                 Channels.newReader(limited, StandardCharsets.UTF_8.newDecoder(), -1));
-        return reader.lines()
-                .map(LinesReader::stripBom)
+
+        if (start == 0) {
+            reader.mark(1);
+            if (reader.read() != '\uFEFF') {
+                reader.reset();
+            }
+        }
+
+        return reader.lines() 
                 .onClose(() -> {
                     try { reader.close(); }
                     catch (IOException e) { throw new UncheckedIOException(e); }
                 });
     }
 
-    public  static String stripBom(String line) {
-        return line.startsWith(UTF8_BOM) ? line.substring(1) : line;
+    public static String stripBom(String line) {
+        return !line.isEmpty() && line.charAt(0) == '\uFEFF' ? line.substring(1) : line;
     }
 }

@@ -136,3 +136,56 @@ java.lang.String.indexOf(int, int)                                              
 sun.nio.cs.StreamDecoder.lockedRead(char[], int, int)                                        4   0.03%
 java.nio.CharBuffer.wrap(char[], int, int)                                                   4   0.03%
 min@min:~/Documents/files_aggr$ 
+
+
+ents/1brc/test'   'java -Dthreads=6 -cp target/table com._4uruna.file_agg.Conductor ~/Documents/1brc/te
+st'
+Benchmark 1: java -Dthreads=6 -cp target/hashmap com._4uruna.file_agg.Conductor ~/Documents/1brc/test
+  Time (mean ± σ):     74.850 s ± 17.551 s    [User: 300.914 s, System: 29.424 s]
+  Range (min … max):   50.277 s … 91.115 s    5 runs
+ 
+Benchmark 2: java -Dthreads=6 -cp target/table com._4uruna.file_agg.Conductor ~/Documents/1brc/test
+  Time (mean ± σ):     72.126 s ± 19.841 s    [User: 270.437 s, System: 29.397 s]
+  Range (min … max):   42.467 s … 92.195 s    5 runs
+ 
+Summary
+  java -Dthreads=6 -cp target/table com._4uruna.file_agg.Conductor ~/Documents/1brc/test ran
+    1.04 ± 0.38 times faster than java -Dthreads=6 -cp target/hashmap com._4uruna.file_agg.Conductor ~/Documents/1brc/test
+min@min:~/Documents/files_aggr$ 
+
+.jfr
+usage: Conductor <directory>
+min@min:~/Documents/files_aggr$ java -Dthreads=6 -XX:StartFlightRecording=filename=run.jfr,settings=profile   -cp target/table com._4uruna.file_agg.Conductor ~/Documents/1brc/small > /dev/null && jfr view hot-methods run.jfr
+usage: Conductor <directory>
+min@min:~/Documents/files_aggr$ java -Dthreads=6 -XX:StartFlightRecording=filename=run.jfr,settings=profile   -cp target/table com._4uruna.file_agg.Conductor ~/Documents/1brc/test > /dev/null && jfr view hot-methods run.jfr
+
+                                     Java Methods that Executes the Most
+
+Method                                                                                       Samples Percent
+-------------------------------------------------------------------------------------------- ------- -------
+com._4uruna.file_agg.transformer.Registry.accept(Object, Class, Object[])                      5,086  37.70%
+java.lang.String.startsWith(String, int)                                                       2,086  15.46%
+com._4uruna.file_agg.routes._1brc.BillionRowsRoutes.parse(String)                              2,018  14.96%
+java.io.BufferedReader.implReadLine(boolean, boolean[])                                        1,594  11.81%
+sun.nio.cs.UTF_8$Decoder.decodeArrayLoop(ByteBuffer, CharBuffer)                                 855   6.34%
+sun.nio.cs.UTF_8$Decoder.xflow(Buffer, int, int, Buffer, int, int)                               603   4.47%
+com._4uruna.file_agg.Conductor.lambda$2(FileReader, Object[], Object)                            582   4.31%
+java.lang.String.indexOfNonWhitespace()                                                          333   2.47%
+java.util.ImmutableCollections$List12.get(int)                                                   135   1.00%
+com._4uruna.file_agg.routes._1brc.BillionRowsRoutes$$Lambda.0x00007a0d6800a8d8.apply(Object)      67   0.50%
+sun.nio.ch.NativeThread.currentNativeThread()                                                     19   0.14%
+java.lang.StringUTF16.compress(byte[], int, int)                                                  19   0.14%
+java.util.Iterator.forEachRemaining(Consumer)                                                     14   0.10%
+java.nio.CharBuffer.wrap(char[], int, int)                                                        10   0.07%
+java.lang.CharacterData00.isWhitespace(int)                                                        7   0.05%
+java.lang.AbstractStringBuilder.ensureCapacityInternal(int)                                        6   0.04%
+java.lang.StringBuilder.<init>(int)                                                                6   0.04%
+com._4uruna.file_agg.reader.LinesReader.stripBom(String)                                           5   0.04%
+java.lang.StringUTF16.indexOf(byte[], int, int, int)                                               5   0.04%
+java.lang.AbstractStringBuilder.appendChars(char[], int, int)                                      5   0.04%
+java.lang.String.indexOf(int, int)                                                                 4   0.03%
+java.lang.String.charAt(int)                                                                       3   0.02%
+java.lang.String.<init>(AbstractStringBuilder, Void)                                               3   0.02%
+java.io.BufferedReader.fill()                                                                      3   0.02%
+java.nio.Buffer.limit(int)                                                                         3   0.02%
+min@min:~/Documents/files_aggr$ 

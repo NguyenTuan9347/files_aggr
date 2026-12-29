@@ -30,7 +30,7 @@ public class Conductor {
         Conductor conductor = new Conductor();
         Object[] result = conductor.run(Path.of(args[0]));
         var stats = conductor.registry.stateOf(BillionRowsRoutes.STATS, result);
-        System.out.println(new TreeMap<>(stats));
+        System.out.println(stats.toSortedMap());
     }
 
     Object[] run(Path dir) throws IOException {
@@ -49,7 +49,7 @@ public class Conductor {
     }
 
     public <R> Object[] process(FileReader<R> reader, Path path) {
-        int n = 4; // Should have make it a dynamic stuff like Runtime processing, but to make it consistent during testing fixed it by 4
+        int n = Integer.getInteger("threads", Runtime.getRuntime().availableProcessors());
         try (var pool = Executors.newFixedThreadPool(n)) {
             List<Future<Object[]>> futures = new ArrayList<>();
 
