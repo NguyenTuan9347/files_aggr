@@ -189,3 +189,16 @@ java.lang.String.<init>(AbstractStringBuilder, Void)                            
 java.io.BufferedReader.fill()                                                                      3   0.02%
 java.nio.Buffer.limit(int)                                                                         3   0.02%
 min@min:~/Documents/files_aggr$ 
+
+
+min@min:~/Documents/files_aggr$ hyperfine --warmup 1 --runs 5 'java -Dthreads=6 -cp target/classes com._4uruna.file_agg.Conductor ~/Documents/1brc/test'
+Benchmark 1: java -Dthreads=6 -cp target/classes com._4uruna.file_agg.Conductor ~/Documents/1brc/test
+ ⠴ Current estimate: 63.268 s     ███████████████████████████████████████████████████████████░░░░░░░░░░
+ ⠦ Current estimate: 63.268 s     ███████████████████████████████████████████████████████████░░░░░░░░░░
+ ⠧ Current estimate: 63.268 s     ███████████████████████████████████████████████████████████░░░░░░░░░░
+ ⠇ Current estimate: 63.268 s     ███████████████████████████████████████████████████████████░░░░░░░░░░
+ ⠏ Current estimate: 63.268 s     ███████████████████████████████████████████████████████████░░░░░░░░░░
+  Time (mean ± σ):     61.247 s ± 16.505 s    [User: 257.721 s, System: 38.558 s]
+  Range (min … max):   49.154 s … 90.057 s    5 runs
+ 
+min@min:~/Documents/files_aggr$ 

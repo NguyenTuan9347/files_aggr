@@ -1,43 +1,31 @@
 package com._4uruna.file_agg.routes._1brc;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
 
+import com._4uruna.file_agg.reader.models.Line;
 import com._4uruna.file_agg.routes.RouteModule;
-import com._4uruna.file_agg.routes._1brc.BillionRowsRoutes.Stats;
 import com._4uruna.file_agg.routes.models.AggSpec;
 import com._4uruna.file_agg.routes.models.Route;
 
 public final class BillionRowsRoutes implements RouteModule {
-    
-    @Override
-    public List<Route<?, ?>> routes() {
-        return List.of(MEASUREMENTS);
-    }
-
-    public record Measurement(String station, int tenths) {}
 
     public static final class Stats {
-        public int min = Integer.MAX_VALUE;
-        public int max = Integer.MIN_VALUE;
-        public long sum;
-        public long count;
+        private int min = Integer.MAX_VALUE;
+        private int max = Integer.MIN_VALUE;
+        private long sum, count;
 
-        void add(int value) {
-            min = Math.min(min, value);
-            max = Math.max(max, value);
-            sum += value;
+        void add(int tenths) {
+            min = Math.min(min, tenths);
+            max = Math.max(max, tenths);
+            sum += tenths;
             count++;
         }
 
-        Stats merge(Stats other) {
+        void merge(Stats other) {
             min = Math.min(min, other.min);
             max = Math.max(max, other.max);
             sum += other.sum;
             count += other.count;
-            return this;
         }
 
         @Override
@@ -47,36 +35,43 @@ public final class BillionRowsRoutes implements RouteModule {
         }
     }
 
-    public static final AggSpec<Measurement, SimpleHashMap> STATS = new AggSpec<>(
+    public static final AggSpec<Line, ByteKeyMap<Stats>> STATS = new AggSpec<>(
             "station.stats",
-            SimpleHashMap::new,
-            (table, m) -> table.getOrCreate(m.station()).add(m.tenths()),
+            () -> new ByteKeyMap<>(Stats::new),
+            BillionRowsRoutes::addLine,
             (a, b) -> {
-                b.forEach((station, stats) -> a.getOrCreate(station).merge(stats));
+                a.merge(b, Stats::merge);
                 return a;
-            }
-    );
+            });
 
-    public static final Route<String, Measurement> MEASUREMENTS = new Route<>(
+    public static final Route<Line, Line> MEASUREMENTS = new Route<>(
             "1brc.measurements",
-            String.class,
-            line -> !line.isBlank() && line.charAt(0) != '#',
-            BillionRowsRoutes::parse,
-            List.of(STATS)
-    );
+            Line.class,
+            l -> l.end > l.start && l.buf[l.start] != '#',
+            l -> l,
+            List.of(STATS));
+
+    @Override
+    public List<Route<?, ?>> routes() {
+        return all();
+    }
 
     public static List<Route<?, ?>> all() {
         return List.of(MEASUREMENTS);
     }
 
-    static Measurement parse(String line) {
-        int sep = line.indexOf(';');
+    private static void addLine(ByteKeyMap<Stats> table, Line line) {
+        byte[] b = line.buf;
+        int i = line.start, hash = 0;
+        while (b[i] != ';') hash = 31 * hash + b[i++];
+        int nameLength = i - line.start;
+
         int value = 0;
-        for (int i = sep + 1; i < line.length(); i++) {
-            char c = line.charAt(i);
-            if (c >= '0' && c <= '9') value = value * 10 + (c - '0');
+        boolean negative = false;
+        for (i++; i < line.end; i++) {
+            if (b[i] == '-') negative = true;
+            else if (b[i] >= '0' && b[i] <= '9') value = value * 10 + (b[i] - '0');
         }
-        if (line.charAt(sep + 1) == '-') value = -value;
-        return new Measurement(line.substring(0, sep), value);
+        table.get(b, line.start, nameLength, hash).add(negative ? -value : value);
     }
 }
